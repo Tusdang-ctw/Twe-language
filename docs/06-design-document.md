@@ -117,6 +117,9 @@ Escape sequences: `\n \r \t \\ \" \{ \u{1F600}` (Unicode escape).
 
 `true`, `false`, `nil`.
 
+Only `false` is false: `0`, `""`, `nil` and `[]` are true in a condition. `twec verify` warns
+when a condition can never be false (`condition-always-true`, §8.2a).
+
 #### 2.5.4 Range literals
 
 ```
@@ -1973,6 +1976,40 @@ Every diagnostic has:
 - `suggested_fix` — optional structured fix the user (or LLM) can apply.
 
 In verified mode, all diagnostics emit as JSON. See `02-type-system.md`.
+
+### 8.2a Habits from other languages  *(2026-11-21)*
+
+Writing Twe's agent skills (`skills/`, an Agent Skills package that teaches coding agents to
+write Twe) meant listing the traps programmers and models fall into coming from Python, Lua,
+GDScript or JavaScript. Each was checked against the runtime; the ones `twec verify` missed are
+now reported. Like `kind_check` (§2.5.7), the new pass (`src/habit_check.rs`) reports only what it
+can prove, so a program that runs never gets one of these.
+
+| Kind | Severity | Reported for |
+|---|---|---|
+| `call-error.arguments` | error | a builtin called with arguments that can't bind (too many, an unknown or repeated keyword, a missing one): `random.int(0, 10)`. Same rules as the runtime, against `twec stdlib`'s parameter names; builtins listed with no parameters check their own |
+| `condition-always-true` | warning | an `if` / `elif` / `while` / predicate / `if`-expression / comprehension condition that is a number, string, list, tuple, range, `nil`, entity, percent or quantity, which is never `false` (§2.5.3) |
+| `condition-always-false` | warning | `not` of one of those |
+| `type-error.string-join` | error | `+` between a string and a non-string, or `-` / `*` / `/` with a string |
+| `scope-error.wait` | error | `wait` / `then` in a handler that runs to completion (`on update`, `on render`, `on Class.death`, a state's `every`, key, predicate and `on exit` handlers); they pause only a state's entry body |
+
+A name's type is known when every value written to it anywhere in the file (`let` / `var`,
+fields, `name = ...`, `x.name = ...`) has one known type, and it is never a parameter, loop
+variable, function, class or import. Self-reference is settled by assumption: the writes that
+don't mention the name propose a type, and if every write keeps that type when the name is
+assumed to have it, it always does (`var kills = 0` / `kills = kills + 1` is a number).
+
+Names that don't exist get the Twe spelling instead of "declare it": `len` → `xs.length`, `range`
+→ `0..<n`, `True` / `False` / `None` / `null` → `true` / `false` / `nil` (with a `fix` patch),
+`abs` / `min` / `max` / `sqrt` / `floor` → `math.*`, `str` → interpolation
+(`resolve::HABIT_NAMES`). The lexer explains a bare `%` (use `math.mod`) and `f"..."`; the
+parser explains `on key_press.x:` outside a state.
+
+On its first run over the 217 programs in the repository, the pass found two shipped bugs:
+`examples/action3d` drew `"Slain: " + kills` in `on render()`, which failed every frame, so the
+reference game's HUD and its rope bridge never drew (the bridge then hit a second error, a
+3-tuple `cube` colour, fixed by §4.9a's one colour form); and `examples/experimental/openworld_demo.twe` passed `text()` a `value:` it doesn't
+take. Nothing else was flagged.
 
 ### 8.3 Error handling
 

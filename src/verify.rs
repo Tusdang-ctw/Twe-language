@@ -348,6 +348,30 @@ pub fn verify_program_with_options(
                 fix: None,
             }),
     );
+    // 2026-11-21: habits from other languages it can prove — builtin
+    // calls whose arguments can't bind, conditions that can't be false,
+    // `+` between a string and a non-string (`habit_check` module docs).
+    for h in crate::habit_check::check_program(&program) {
+        if diagnostics
+            .iter()
+            .any(|x| x.line == h.line && x.col == h.col)
+        {
+            continue;
+        }
+        diagnostics.push(VerifyDiagnostic {
+            kind: h.kind.to_string(),
+            severity: if h.is_warning {
+                Severity::Warning
+            } else {
+                Severity::Error
+            },
+            line: h.line,
+            col: h.col,
+            message: h.message,
+            help: Some(h.help),
+            fix: None,
+        });
+    }
     // web3d-M5: `return` outside a function or method body fails when
     // it runs; report it before (the benchmark's pilot hit it).
     diagnostics.append(&mut collect_misplaced_returns(&program));

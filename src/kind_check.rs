@@ -330,7 +330,7 @@ impl<'a> Names<'a> {
 }
 
 /// The statement bodies nested in `s` that [`Names::stmt`] doesn't name.
-fn for_child_bodies<'a>(s: &'a Stmt, f: &mut dyn FnMut(&'a [Stmt])) {
+pub(crate) fn for_child_bodies<'a>(s: &'a Stmt, f: &mut dyn FnMut(&'a [Stmt])) {
     match s {
         Stmt::If {
             then_body,
@@ -358,7 +358,7 @@ fn for_child_bodies<'a>(s: &'a Stmt, f: &mut dyn FnMut(&'a [Stmt])) {
 
 /// Call `f` on every expression in `stmts`, outermost first, skipping
 /// `visual` and `particles` blocks (WGSL semantics, not Twe's).
-fn each_expr_in_stmts(stmts: &[Stmt], f: &mut dyn FnMut(&Expr)) {
+pub(crate) fn each_expr_in_stmts(stmts: &[Stmt], f: &mut dyn FnMut(&Expr)) {
     for s in stmts {
         each_expr_in_stmt(s, f);
     }
@@ -463,7 +463,7 @@ fn each_expr_in_stmt(s: &Stmt, f: &mut dyn FnMut(&Expr)) {
 }
 
 /// Call `f` on `e` and every expression inside it, outermost first.
-fn each_expr(e: &Expr, f: &mut dyn FnMut(&Expr)) {
+pub(crate) fn each_expr(e: &Expr, f: &mut dyn FnMut(&Expr)) {
     f(e);
     match e {
         Expr::Interp { exprs, .. } => {

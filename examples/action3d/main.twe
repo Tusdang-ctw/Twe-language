@@ -222,7 +222,7 @@ scene Action:
 
         on render():
             text(at: (14, 14), content: "WASD move · Shift run · Space/click attack", size: 16, color: color.white)
-            text(at: (14, 36), content: "Slain: " + kills, size: 16, color: color.yellow)
+            text(at: (14, 36), content: "Slain: {kills}", size: 16, color: color.yellow)
             # The physics rope bridge, drawn at its live plank positions
             # (native and browser alike — rapier runs on wasm now).
             for h in plank_handles:
