@@ -2649,7 +2649,7 @@ pause()
 "#;
     let err = run_program_str(src).expect_err("should fail");
     assert!(
-        err.contains("`wait` is only supported"),
+        err.contains("`wait` can't pause here"),
         "expected the wait-context error, got: {err}"
     );
 }
@@ -2899,7 +2899,7 @@ pause()
 "#;
     let err = run_program_str(src).expect_err("should fail");
     assert!(
-        err.contains("`wait` is only supported"),
+        err.contains("`wait` can't pause here"),
         "expected the wait-context error, got: {err}"
     );
 }
@@ -3068,7 +3068,7 @@ Pause()
 "#;
     let err = run_program_str(src).expect_err("should fail");
     assert!(
-        err.contains("`wait` is only supported"),
+        err.contains("`wait` can't pause here"),
         "expected the wait-context error, got: {err}"
     );
 }

@@ -127,14 +127,96 @@ pub fn check_before_run(
     }
 }
 
+/// Help for `+` between a string and a non-string (the runtime and
+/// `twec verify` both say it).
+pub const STRING_JOIN_HELP: &str =
+    "Twe doesn't convert to string for you; interpolate instead: \"hp: {hp}\"";
+
+/// Names other languages have that Twe spells differently (2026-11-21,
+/// from the agent-skill gotcha audit: models write these from habit).
+/// `(name, replacement, help)`; `replacement` is set when swapping the
+/// name alone is the whole fix, so `twec verify` can offer it as a patch.
+pub const HABIT_NAMES: &[(&str, Option<&str>, &str)] = &[
+    ("True", Some("true"), "Twe's booleans are lowercase: `true`"),
+    (
+        "False",
+        Some("false"),
+        "Twe's booleans are lowercase: `false`",
+    ),
+    ("None", Some("nil"), "Twe's empty value is `nil`"),
+    ("null", Some("nil"), "Twe's empty value is `nil`"),
+    ("undefined", Some("nil"), "Twe's empty value is `nil`"),
+    (
+        "this",
+        Some("self"),
+        "inside a method the instance is `self`",
+    ),
+    ("len", None, "a list's length is a field: `xs.length`"),
+    (
+        "range",
+        None,
+        "use a range literal: `0..<n` (end excluded) or `0..n` (end included)",
+    ),
+    ("str", None, "build strings by interpolation: \"{x}\""),
+    (
+        "int",
+        None,
+        "use `math.floor(x)` to turn a float into an int",
+    ),
+    (
+        "float",
+        None,
+        "multiply by `1.0` to make a float: `n * 1.0`",
+    ),
+    (
+        "abs",
+        Some("math.abs"),
+        "math lives in the `math` namespace: `math.abs(x)`",
+    ),
+    (
+        "min",
+        Some("math.min"),
+        "math lives in the `math` namespace: `math.min(a, b)`",
+    ),
+    (
+        "max",
+        Some("math.max"),
+        "math lives in the `math` namespace: `math.max(a, b)`",
+    ),
+    (
+        "sqrt",
+        Some("math.sqrt"),
+        "math lives in the `math` namespace: `math.sqrt(x)`",
+    ),
+    (
+        "floor",
+        Some("math.floor"),
+        "math lives in the `math` namespace: `math.floor(x)`",
+    ),
+];
+
+/// The [`HABIT_NAMES`] entry for `name`, if it has one.
+pub fn habit_hint(name: &str) -> Option<(Option<&'static str>, &'static str)> {
+    HABIT_NAMES
+        .iter()
+        .find(|(n, _, _)| *n == name)
+        .map(|(_, r, h)| (*r, *h))
+}
+
+/// Help for a name that isn't defined: the Twe spelling when it's a
+/// habit from another language, else how to declare it.
+pub fn undeclared_help(name: &str) -> String {
+    match habit_hint(name) {
+        Some((_, help)) => help.to_string(),
+        None => format!("declare it with `let {name} = ...` before use"),
+    }
+}
+
 /// The user-facing error for a scope issue.
 pub fn issue_error(i: &ScopeIssue) -> crate::value::RuntimeError {
     let n = &i.name;
     let (message, help) = match i.kind {
-        IssueKind::Undeclared => (
-            format!("name '{n}' is not defined"),
-            format!("declare it with `let {n} = ...` before use"),
-        ),
+        IssueKind::Undeclared => (format!("name '{n}' is not defined"), undeclared_help(n)),
         IssueKind::FrameLeak => (
             format!("name '{n}' is not visible here — it is a local of another function or handler"),
             format!(

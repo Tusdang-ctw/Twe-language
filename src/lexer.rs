@@ -485,8 +485,40 @@ impl<'a> Lexer<'a> {
                     content_since_newline = true;
                 }
                 b if is_ident_start(b) => {
-                    out.push(self.lex_ident(line, col));
+                    let tok = self.lex_ident(line, col);
+                    // `f"..."` / `r"..."` / `b"..."`: a string prefix
+                    // from Python. Twe strings already interpolate.
+                    if let TokenKind::Ident(name) = &tok.kind {
+                        if matches!(name.as_str(), "f" | "F" | "r" | "b" | "rb" | "fr")
+                            && self.src.get(self.pos) == Some(&b'"')
+                        {
+                            return Err(LexError {
+                                line,
+                                col,
+                                message: format!("Twe strings have no `{name}` prefix"),
+                                help: Some(
+                                    "every Twe string interpolates already: write \"x = {x}\""
+                                        .to_string(),
+                                ),
+                            });
+                        }
+                    }
+                    out.push(tok);
                     content_since_newline = true;
+                }
+                b'%' => {
+                    // `5%` lexes as a percent literal inside
+                    // `lex_number`; a `%` that reaches here is the
+                    // modulo operator from another language.
+                    return Err(LexError {
+                        line,
+                        col,
+                        message: "Twe has no `%` operator".to_string(),
+                        help: Some(
+                            "use `math.mod(a, b)` for the remainder; `%` only follows a number, as a percent (`50%`)"
+                                .to_string(),
+                        ),
+                    });
                 }
                 _ => {
                     return Err(LexError {

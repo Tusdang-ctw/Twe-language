@@ -458,29 +458,44 @@ fn collect_scope_issues(program: &crate::ast::Program) -> Vec<VerifyDiagnostic> 
         .into_iter()
         .map(|i| {
             let err = crate::resolve::issue_error(&i);
-            let (kind, help, fix) = if i.kind == crate::resolve::IssueKind::Undeclared {
-                match crate::value::did_you_mean(&i.name, candidates.iter()) {
-                    Some(sug) => (
-                        "name-error.unknown".to_string(),
-                        Some(format!("did you mean `{sug}`?")),
-                        Some(Fix {
-                            rationale: format!(
-                                "rename `{}` to `{sug}` (suggested by did_you_mean)",
-                                i.name
-                            ),
-                            edits: vec![Edit {
-                                line: i.line,
-                                col: i.col,
-                                len: i.name.len() as u32,
-                                replace: sug.to_string(),
-                            }],
-                        }),
-                    ),
-                    None => ("name-error.unknown".to_string(), err.help, None),
-                }
-            } else {
-                (format!("scope-error.{}", i.kind.as_str()), err.help, None)
-            };
+            let habit = crate::resolve::habit_hint(&i.name);
+            let (kind, help, fix) =
+                if let (crate::resolve::IssueKind::Undeclared, Some((rep, h))) = (i.kind, habit) {
+                    // A habit from another language (`len`, `True`, ...):
+                    // its Twe spelling beats an edit-distance guess.
+                    let fix = rep.map(|r| Fix {
+                        rationale: format!("Twe spells `{}` as `{r}`", i.name),
+                        edits: vec![Edit {
+                            line: i.line,
+                            col: i.col,
+                            len: i.name.len() as u32,
+                            replace: r.to_string(),
+                        }],
+                    });
+                    ("name-error.unknown".to_string(), Some(h.to_string()), fix)
+                } else if i.kind == crate::resolve::IssueKind::Undeclared {
+                    match crate::value::did_you_mean(&i.name, candidates.iter()) {
+                        Some(sug) => (
+                            "name-error.unknown".to_string(),
+                            Some(format!("did you mean `{sug}`?")),
+                            Some(Fix {
+                                rationale: format!(
+                                    "rename `{}` to `{sug}` (suggested by did_you_mean)",
+                                    i.name
+                                ),
+                                edits: vec![Edit {
+                                    line: i.line,
+                                    col: i.col,
+                                    len: i.name.len() as u32,
+                                    replace: sug.to_string(),
+                                }],
+                            }),
+                        ),
+                        None => ("name-error.unknown".to_string(), err.help, None),
+                    }
+                } else {
+                    (format!("scope-error.{}", i.kind.as_str()), err.help, None)
+                };
             VerifyDiagnostic {
                 kind,
                 severity: Severity::Error,

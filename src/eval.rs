@@ -3358,10 +3358,9 @@ fn eval_stmt(env: &mut Env, stmt: &Stmt) -> Result<(), RuntimeError> {
             Err(RuntimeError {
                 line: *line,
                 col: *col,
-                message: "`wait` is only supported as a direct statement of a state body in v0.1"
-                    .to_string(),
+                message: "`wait` can't pause here: it only pauses a state's entry body".to_string(),
                 help: Some(
-                    "move the `wait` to the top level of a `state <name>:` body — fiber-aware contexts (functions, every, dialogue) ship in later Phase 5 sessions".to_string(),
+                    "put it directly in a `state <name>:` body (or its `on enter:`); in `on update`, count a timer down instead, or use `every <interval>:` inside a state".to_string(),
                 ),
             })
         }
@@ -3373,8 +3372,7 @@ fn eval_stmt(env: &mut Env, stmt: &Stmt) -> Result<(), RuntimeError> {
             Err(RuntimeError {
                 line: *line,
                 col: *col,
-                message: "`then` is only supported as a direct statement of a state body in v0.1"
-                    .to_string(),
+                message: "`then` can't pause here: it only pauses a state's entry body".to_string(),
                 help: Some(
                     "`<action> then <body>` waits like `wait`; use it at the top level of a `state <name>:` body".to_string(),
                 ),
@@ -3487,7 +3485,7 @@ fn eval_assign(
                     line,
                     col,
                     message: format!("name '{name}' is not defined"),
-                    help: Some(format!("declare it with `let {name} = ...` before use")),
+                    help: Some(crate::resolve::undeclared_help(name)),
                 })?;
                 compound(op, &current, &new_value, line, col)?
             };
@@ -3666,7 +3664,7 @@ fn eval_expr(env: &mut Env, expr: &Expr) -> Result<Value, RuntimeError> {
             line: *line,
             col: *col,
             message: format!("name '{name}' is not defined"),
-            help: Some(format!("declare it with `let {name} = ...` before use")),
+            help: Some(crate::resolve::undeclared_help(name)),
         }),
         Expr::SelfRef { line, col } => env.self_value.ok_or_else(|| RuntimeError {
             line: *line,
@@ -3909,7 +3907,7 @@ fn field_get(obj: &Value, name: &str, line: u32, col: u32) -> Result<Value, Runt
                 message: format!("list has no field '{name}'"),
                 help: Some(
                     "lists expose .length; methods are .append, .prepend, .pop_back, \
-                     .pop_front, .contains"
+                     .pop_front, .contains, .set"
                         .to_string(),
                 ),
             }),
@@ -5223,7 +5221,7 @@ fn apply_arith(
                 l.type_name(),
                 r.type_name()
             ),
-            help: None,
+            help: (l.is_str() || r.is_str()).then(|| crate::resolve::STRING_JOIN_HELP.to_string()),
         });
     };
     match (op, pair) {

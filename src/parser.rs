@@ -260,6 +260,23 @@ impl<'a> Parser<'a> {
                     });
                 }
             };
+            if matches!(
+                event_name.as_str(),
+                "key_press" | "key" | "mouse_press" | "mouse_held" | "gamepad"
+            ) {
+                // A state handler written at the top level (or in an
+                // entity) — the common case, not an unknown class.
+                return Err(ParseError {
+                    line: event_kind_tok.line,
+                    col: event_kind_tok.col,
+                    message: format!(
+                        "`on {event_name}.{event_kind}:` only works inside a `state` block"
+                    ),
+                    help: Some(format!(
+                        "put it in a `state <name>:` of a scene, or test it each tick: `on update(dt):` then `if {event_name}.{event_kind}:`"
+                    )),
+                });
+            }
             if event_kind != "death" {
                 return Err(ParseError {
                     line: event_kind_tok.line,
