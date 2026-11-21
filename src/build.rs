@@ -195,6 +195,10 @@ impl BuildConfig {
 /// fill in any subset.
 #[derive(Clone, Debug, Default)]
 pub struct ProjectManifest {
+    /// Keys and tables `twec` doesn't read, each with what to write
+    /// instead (2026-11-21: `[build] target = "web"` in two examples was
+    /// silently ignored, so `twec build` made a Windows `.exe`).
+    pub warnings: Vec<String>,
     pub project_name: Option<String>,
     pub default_target: Option<BuildTarget>,
     pub default_config: Option<BuildConfig>,
@@ -329,13 +333,83 @@ impl ResolvedConfig {
 /// diagnostics are clickable. Unknown keys are ignored — the manifest
 /// surface evolves over phases and old projects shouldn't break on
 /// new keys.
+/// What `twe.toml` may contain; anything else is reported by
+/// [`manifest_warnings`] rather than ignored in silence.
+const MANIFEST_KEYS: &[(&str, &[&str])] = &[
+    ("project", &["name", "version"]),
+    (
+        "build",
+        &[
+            "default_target",
+            "default_config",
+            "dev",
+            "release",
+            "profile",
+        ],
+    ),
+    (
+        "steam",
+        &["enabled", "app_id", "depot_id", "depot_description"],
+    ),
+    ("dependencies", &[]),
+];
+
+/// One line per table or key `twec` ignores, saying what to write.
+fn manifest_warnings(value: &toml::Value) -> Vec<String> {
+    let mut out = Vec::new();
+    let Some(top) = value.as_table() else {
+        return out;
+    };
+    for (table, body) in top {
+        let Some((_, keys)) = MANIFEST_KEYS.iter().find(|(t, _)| t == table) else {
+            let hint = match table.as_str() {
+                "game" | "package" => {
+                    " — the game's name goes in `[project] name = \"...\"`; the entry file is always main.twe".to_string()
+                }
+                _ => format!(
+                    " — the tables are {}",
+                    MANIFEST_KEYS
+                        .iter()
+                        .map(|(t, _)| format!("[{t}]"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                ),
+            };
+            out.push(format!("twe.toml: [{table}] is ignored{hint}"));
+            continue;
+        };
+        if table == "dependencies" {
+            continue;
+        }
+        let Some(body) = body.as_table() else {
+            continue;
+        };
+        for key in body.keys() {
+            if keys.contains(&key.as_str()) {
+                continue;
+            }
+            let hint = match (table.as_str(), key.as_str()) {
+                ("build", "target") => " — did you mean `default_target`?".to_string(),
+                ("build", "config") => " — did you mean `default_config`?".to_string(),
+                (_, "main") => " — the entry file is always main.twe".to_string(),
+                _ => format!(" — [{table}] reads {}", keys.join(", ")),
+            };
+            out.push(format!("twe.toml: {table}.{key} is ignored{hint}"));
+        }
+    }
+    out
+}
+
 pub fn parse_manifest(path: &Path) -> Result<ProjectManifest, String> {
     let display = path.display().to_string();
     let src = fs::read_to_string(path).map_err(|e| format!("cannot read '{display}': {e}"))?;
     let value: toml::Value = src
         .parse()
         .map_err(|e| format!("{display}: invalid TOML: {e}"))?;
-    let mut manifest = ProjectManifest::default();
+    let mut manifest = ProjectManifest {
+        warnings: manifest_warnings(&value),
+        ..ProjectManifest::default()
+    };
     if let Some(project) = value.get("project").and_then(|v| v.as_table()) {
         if let Some(name) = project.get("name").and_then(|v| v.as_str()) {
             manifest.project_name = Some(name.to_string());
@@ -772,7 +846,12 @@ pub fn run(mut args: BuildArgs) -> i32 {
     // `Some(_)` exactly when the flag was set).
     let manifest = if let Some(p) = &project.manifest {
         match parse_manifest(p) {
-            Ok(m) => Some(m),
+            Ok(m) => {
+                for w in &m.warnings {
+                    eprintln!("[twec build] warning: {w}");
+                }
+                Some(m)
+            }
             Err(e) => {
                 eprintln!("error: {e}");
                 return 1;
@@ -2147,6 +2226,25 @@ fn resolve_out_path(project: &DiscoveredProject, args: &BuildArgs) -> Result<Pat
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn manifest_names_the_keys_it_ignores() {
+        let v: toml::Value = "[game]\nname = \"A\"\nmain = \"main.twe\"\n\n[build]\ntarget = \"web\"\ndefault_config = \"release\"\n\n[build.release]\ncompress = true\n\n[project]\nname = \"a\"\n"
+            .parse()
+            .unwrap();
+        let w = manifest_warnings(&v);
+        assert_eq!(w.len(), 2, "{w:?}");
+        assert!(w
+            .iter()
+            .any(|l| l.contains("[game] is ignored") && l.contains("[project]")));
+        assert!(w
+            .iter()
+            .any(|l| l.contains("build.target") && l.contains("default_target")));
+        let clean: toml::Value = "[project]\nname = \"a\"\n[build]\ndefault_target = \"web\"\n[dependencies]\nfoo = \"1\"\n"
+            .parse()
+            .unwrap();
+        assert!(manifest_warnings(&clean).is_empty());
+    }
 
     #[test]
     fn target_parses_aliases() {
