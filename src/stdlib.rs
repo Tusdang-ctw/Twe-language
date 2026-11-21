@@ -11395,18 +11395,24 @@ pub(crate) fn xyz_of(v: &Value, what: &str) -> Result<[f32; 3], RuntimeError> {
     }
 }
 
-/// Pull an RGBA float quartet out of a Twe tuple.
+/// Pull an RGBA float quartet out of a colour: `(r, g, b)` (alpha 1)
+/// or `(r, g, b, a)`, never a `vec3`. Same rules as every 2D colour
+/// parameter (2026-11-21: this took only 4-tuples, so `cube(color:
+/// (r, g, b))` failed while `rect(color: (r, g, b))` worked).
 pub(crate) fn rgba_of(v: &Value, what: &str) -> Result<[f32; 4], RuntimeError> {
-    if v.is_tuple() && {
-        let elems = v.as_tuple();
-        elems.len() == 4
-    } {
+    not_kind(v, TupleKind::Vector, what)?;
+    let n = if v.is_tuple() { v.as_tuple().len() } else { 0 };
+    if n == 3 || n == 4 {
         let elems = v.as_tuple();
         Ok([
             number(&elems[0], what)? as f32,
             number(&elems[1], what)? as f32,
             number(&elems[2], what)? as f32,
-            number(&elems[3], what)? as f32,
+            if n == 4 {
+                number(&elems[3], what)? as f32
+            } else {
+                1.0
+            },
         ])
     } else {
         let other = *v;
@@ -11414,10 +11420,12 @@ pub(crate) fn rgba_of(v: &Value, what: &str) -> Result<[f32; 4], RuntimeError> {
             line: 0,
             col: 0,
             message: format!(
-                "{what} expects a 4-component color tuple, got {}",
+                "{what} expects an (r, g, b[, a]) tuple, got {}",
                 other.type_name()
             ),
-            help: Some("use `color.red` etc. or build with `(r, g, b, a)` floats".to_string()),
+            help: Some(
+                "use `color.red` etc. or build with `(r, g, b)` floats in [0, 1]".to_string(),
+            ),
         })
     }
 }

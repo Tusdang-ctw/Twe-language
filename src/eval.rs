@@ -1453,13 +1453,6 @@ fn look_glow(v: Value, slot: &crate::value::LookSlot) -> Result<[f32; 3], Runtim
 }
 
 fn look_tint(v: Value, slot: &crate::value::LookSlot) -> Result<[f32; 4], RuntimeError> {
-    crate::stdlib::not_kind(&v, crate::tagged_value::TupleKind::Vector, "look tint")
-        .map_err(|e| at_slot(e, slot))?;
-    if v.is_tuple() && v.as_tuple().len() == 3 {
-        let e = v.as_tuple();
-        let c = |x: &Value| crate::stdlib::number(x, "look tint").map(|n| n as f32);
-        return Ok([c(&e[0])?, c(&e[1])?, c(&e[2])?, 1.0]);
-    }
     crate::stdlib::rgba_of(&v, "look tint").map_err(|e| at_slot(e, slot))
 }
 

@@ -677,6 +677,7 @@ A visual that fails the checks (`twec verify`) is an error when a look first use
 - **Inheritance.** Keys merge along `extends`: a subclass overrides individual keys.
 - **What is drawn.** Live entities are drawn, including while paused; despawned ones are not. The top-level `on render():` still runs and draws alongside looks. Per-entity `render()` methods are not called in 3D.
 - **Colour.** Tints (and `cube()` / `sphere()` colours) are sRGB, as picked in any colour tool; the renderer decodes them to linear light before shading.
+- **One colour form everywhere** *(2026-11-21)*. Every colour parameter takes `(r, g, b)` (alpha 1) or `(r, g, b, a)` and refuses a `vec3`. Before, `cube` / `sphere` / `mesh` / `mesh_textured` / `cube_textured` and `light.add` / `light.set` / `light.ambient` took only 4-tuples (`stdlib::rgba_of`), so `cube(color: (0.5, 0.4, 0.2))` failed where `rect(color: (0.5, 0.4, 0.2))` and a look's `tint:` worked.
 - **glTF materials** *(web3d-M7)*. A `.glb` is drawn with its own materials, per primitive, as glTF 2.0 defines them. The tint multiplies the base colour.
   - **Core:** metallic-roughness PBR; base colour, metal-rough, normal, occlusion and emissive textures; vertex colours; alpha modes (opaque, mask, blend); double-sided.
   - **Texture and emission extensions:** `KHR_texture_transform`, `KHR_materials_emissive_strength`.
