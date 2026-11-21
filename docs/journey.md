@@ -212,6 +212,12 @@ Every entry points at its evidence: the closeout notes in [`changes/`](changes/)
   - **Music knows whether it is playing.** Scripts used to keep their own "is the music on?" flag next to the audio engine's. The language now tracks it, and the answer comes from the game's own record rather than the sound card, so replays stay exact.
   - **Things can be attached to other things.** A gun in a hand, a hat on a head: `attach: owner` draws one entity in another's frame. Lanternfall's held guns had been doing that maths by hand, a frame late; now they ride their owner exactly.
 
+- **2026-11-21: teaching other people's AI agents to write Twe.** A public collection of "agent skills" had appeared: small guide files that coding assistants load when a task matches, 79 of them for twelve game engines, three for Three.js. Twe got its own three (writing code, 3D, shipping), in the same format. Each skill has to list the traps people actually fall into, and every trap was tested against the real tools rather than written from memory. That testing mattered more than the skills:
+  - Five common mistakes from other languages passed Twe's checker and failed only when the game ran, or ran wrongly with no error at all, such as `if count:` (always true in Twe, because only `false` is false). The checker now catches all five, and it reports only what it can prove, so it is never wrong about a working program.
+  - Run over every program in the repository, the new check found a real bug on its first pass: the 3D reference game used in the Three.js comparison had never drawn its score or its rope bridge, because one line of on-screen text failed every frame. Fixing it uncovered a second bug: 3D shapes refused colours written as three numbers, though everything else accepted them.
+  - The list of built-in functions had been advertising the animation functions under the wrong names since May, and two game projects had build settings that were silently ignored. Both are fixed, and unknown settings now produce a warning.
+  - The skills are tested like code: every example in them must pass the checker, and every built-in function they mention must exist.
+
 
 ## Themes worth telling
 
