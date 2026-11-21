@@ -35,6 +35,9 @@ is **not Python** — the rules below differ in ways that matter.
 - **`return` is only valid inside a `function` or an entity method.** In `on update`, `on render`, a state handler or top-level code it is an error: wrap the rest in an `if`, or move the body into a function.
 - **Lists:** `.length` (a field, not a call), `.append(x)`, `.prepend(x)`, `.pop_back()`, `.pop_front()`, `.contains(x)`, `.set(i, x)`, and `x in list`. Nothing else.
 - **Integer division truncates:** `7 / 2` is `3`; write `7.0 / 2` (or keep a float) for `3.5`.
+- **Conditions are bools.** Only `false` is false, so `if count:`, `if xs:` and `if target:` always run and `if not xs:` never does: write `count != 0`, `xs.length > 0`, `target != nil`. `verify` warns (`condition-always-true` / `-false`).
+- **No implicit string conversion:** `"hp: " + hp` is an error; write `"hp: {hp}"`. There are no `f"..."` strings; every string interpolates.
+- **Names from other languages don't exist:** `len(xs)` is `xs.length`, `range(n)` is `0..<n`, `True` / `False` / `None` are `true` / `false` / `nil`, `abs` / `min` / `max` / `sqrt` / `floor` live in `math.`. `random.int` takes one range: `random.int(0..<10)`.
 - **One top-level `on update(dt):` and one `on render():`.** A second would replace the first (`verify` reports it). Each tick runs the top-level `on update` first, then every entity's `update(dt)` method; an entity spawned during the tick updates in that same tick.
 - **`spawn` gives back the new entity.** `spawn Bullet at p` as a statement, or `let b = spawn Bullet at p` to set its fields right away (`b.dir = aim`). `spawn mod.Class` spawns a class an imported module declares; modules themselves may not spawn at their top level.
 
