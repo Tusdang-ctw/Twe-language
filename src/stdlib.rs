@@ -10366,16 +10366,20 @@ fn install_3d(env: &mut Env) {
     let mut mesh_anim = HashMap::new();
     mesh_anim.insert(
         "play".to_string(),
-        Value::from_builtin("mesh.play", &["mesh", "clip", "looping"], mesh_play_impl),
+        Value::from_builtin(
+            "mesh_anim.play",
+            &["mesh", "clip", "looping"],
+            mesh_play_impl,
+        ),
     );
     mesh_anim.insert(
         "stop".to_string(),
-        Value::from_builtin("mesh.stop", &["mesh"], mesh_stop_impl),
+        Value::from_builtin("mesh_anim.stop", &["mesh"], mesh_stop_impl),
     );
     mesh_anim.insert(
         "blend".to_string(),
         Value::from_builtin(
-            "mesh.blend",
+            "mesh_anim.blend",
             &["mesh", "clip_a", "clip_b", "t"],
             mesh_blend_impl,
         ),
@@ -10383,23 +10387,23 @@ fn install_3d(env: &mut Env) {
     mesh_anim.insert(
         "blend_space".to_string(),
         Value::from_builtin(
-            "mesh.blend_space",
+            "mesh_anim.blend_space",
             &["mesh", "clips", "stops", "value"],
             mesh_blend_space_impl,
         ),
     );
     mesh_anim.insert(
         "current".to_string(),
-        Value::from_builtin("mesh.current", &["mesh"], mesh_current_impl),
+        Value::from_builtin("mesh_anim.current", &["mesh"], mesh_current_impl),
     );
     mesh_anim.insert(
         "advance".to_string(),
-        Value::from_builtin("mesh.advance", &["dt"], mesh_advance_impl),
+        Value::from_builtin("mesh_anim.advance", &["dt"], mesh_advance_impl),
     );
     mesh_anim.insert(
         "set_crossfade".to_string(),
         Value::from_builtin(
-            "mesh.set_crossfade",
+            "mesh_anim.set_crossfade",
             &["mesh", "seconds"],
             mesh_set_crossfade_impl,
         ),
@@ -11866,6 +11870,47 @@ mod manifest_tests {
                 win
             );
         }
+    }
+
+    #[test]
+    fn every_builtin_is_named_as_it_is_called() {
+        // 2026-11-21: `mesh_anim.play` was registered as `mesh.play`, so
+        // `twec stdlib` (and the MCP `stdlib_lookup`) listed a name that
+        // isn't callable and hid the one that is, and its errors named
+        // the wrong function. The manifest's contract is "every name
+        // listed is callable".
+        let mut env = Env::new();
+        install(&mut env);
+        let mut wrong = Vec::new();
+        for (binding, value) in env.iter_bindings() {
+            if value.is_builtin() {
+                let (canonical, _, _) = value.as_builtin();
+                if canonical != binding {
+                    wrong.push(format!("{binding} is named {canonical}"));
+                }
+            } else if value.is_object() {
+                let rc = value.as_object();
+                let obj = rc.borrow();
+                if obj.kind != "module" {
+                    continue;
+                }
+                for (field, v) in obj.fields.iter() {
+                    if v.is_builtin() {
+                        let (canonical, _, _) = v.as_builtin();
+                        let called = format!("{binding}.{field}");
+                        if canonical != called {
+                            wrong.push(format!("{called} is named {canonical}"));
+                        }
+                    }
+                }
+            }
+        }
+        wrong.sort();
+        assert!(
+            wrong.is_empty(),
+            "builtins named differently from how they're called:\n{}",
+            wrong.join("\n")
+        );
     }
 
     #[test]
