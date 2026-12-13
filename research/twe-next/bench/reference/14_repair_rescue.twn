@@ -1,0 +1,17 @@
+game "Rescue"
+world 3d [18, 10]
+var saved = 0
+actor hero
+  at: [-6, 0]
+  move: "player"
+  speed: 5
+  color: "#56c8f2"
+actor friend
+  at: [0, 0]
+  shape: "ball"
+  color: "#66ee99"
+hud "Saved: {saved}"
+on touch hero friend
+  set saved = saved + 1
+  remove other
+  win

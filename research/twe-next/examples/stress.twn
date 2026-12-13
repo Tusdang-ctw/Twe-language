@@ -1,0 +1,9 @@
+game "Instance stress"
+world 3d [240, 180]
+ground "#25364b"
+actor blocks
+  at: [-118, -88]
+  grid: [120, 90, 1.95]
+  size: [0.8, 1.4, 0.8]
+  color: "#6db8dc"
+hud "10,800 boxes · shared geometry"

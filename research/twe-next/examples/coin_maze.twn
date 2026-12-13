@@ -1,0 +1,41 @@
+game "Coin Maze"
+world 2d [20, 14]
+ground "#253c50"
+var score = 0
+var remaining = 30
+actor hero
+  at: [-8, 0]
+  color: "#5dd6ff"
+  move: "player"
+  speed: 5
+actor coin
+  at: [-4, 0]
+  size: [0.65, 0.65, 0.65]
+  shape: "ball"
+  color: "#ffd363"
+  grid: [5, 1, 2]
+actor wall_top
+  at: [0, -2]
+  size: [11, 1, 0.6]
+  color: "#66849b"
+  solid: true
+actor wall_bottom
+  at: [0, 2]
+  size: [11, 1, 0.6]
+  color: "#66849b"
+  solid: true
+hud "Coins {score}/5"
+hud "Time {remaining}"
+on start
+  message "Follow the corridor and collect five coins."
+on touch hero coin
+  set score = score + 1
+  remove other
+on tick
+  when score == 5
+  win
+on every 1
+  set remaining = remaining - 1
+on tick
+  when remaining <= 0
+  lose

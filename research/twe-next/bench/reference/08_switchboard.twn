@@ -1,0 +1,14 @@
+game "Switchboard"
+world 2d [10, 10]
+var enabled = false
+var points = 0
+hud "Enabled: {enabled}"
+hud "Points: {points}"
+on press KeyE
+  set enabled = not enabled
+on press Space
+  when enabled
+  set points = points + 2
+on tick
+  when points >= 6
+  win

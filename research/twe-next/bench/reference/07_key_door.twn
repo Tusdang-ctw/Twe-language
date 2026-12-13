@@ -1,0 +1,25 @@
+game "Key Door"
+world 3d [20, 12]
+var has_key = false
+var opened = false
+actor hero
+  at: [0, 0]
+  move: "player"
+  speed: 5
+  color: "#56c8f2"
+actor key
+  at: [-4, 0]
+  shape: "ball"
+  color: "#ffcb55"
+actor door
+  at: [4, 0]
+  color: "#62bd77"
+hud "Has_Key: {has_key}"
+hud "Opened: {opened}"
+on touch hero key
+  set has_key = true
+  remove other
+on touch hero door
+  when has_key
+  set opened = true
+  win

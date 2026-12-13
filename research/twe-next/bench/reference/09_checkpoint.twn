@@ -1,0 +1,18 @@
+game "Checkpoint"
+world 2d [16, 12]
+var visits = 0
+actor hero
+  at: [-4, 0]
+  move: "player"
+  speed: 5
+  color: "#56c8f2"
+actor pad
+  at: [0, 0]
+  size: [2, 1, 2]
+  color: "#a884ee"
+hud "Visits: {visits}"
+on touch hero pad
+  set visits = visits + 1
+on tick
+  when visits == 3
+  win

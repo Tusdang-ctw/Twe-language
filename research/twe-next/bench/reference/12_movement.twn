@@ -1,0 +1,10 @@
+game "Movement Lab"
+world 2d [10, 8]
+actor hero
+  at: [0, 0]
+  move: "player"
+  speed: 4
+  color: "#56c8f2"
+actor marker
+  at: [3, 2]
+  color: "#ffb749"

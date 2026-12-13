@@ -1,0 +1,22 @@
+game "Timed Garden"
+world 3d [16, 12]
+var score = 0
+actor hero
+  at: [-5, 0]
+  move: "player"
+  speed: 5
+  color: "#56c8f2"
+actor seed
+  at: [0, 0]
+  grid: [0, 0, 1]
+  shape: "ball"
+  color: "#58dd8b"
+hud "Score: {score}"
+on every 2
+  spawn seed at [0, 0]
+on touch hero seed
+  set score = score + 1
+  remove other
+on tick
+  when score >= 3
+  win

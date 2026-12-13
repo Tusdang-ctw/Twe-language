@@ -1,0 +1,21 @@
+game "Circuit Garden"
+world 2d [18,12]
+var charge = 0
+var active = false
+hud charge active
+player walker
+  at: [-5,0]
+  speed: 3
+actor switches
+  at: [-2,0]
+  count: 3
+  spacing: 2
+  color: "#77cc99"
+on press E
+  toggle active
+on touch walker switches
+  if active
+    add charge 2 cap 6
+    remove other
+    if charge >= 6
+      win

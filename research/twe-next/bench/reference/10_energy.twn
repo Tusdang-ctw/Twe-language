@@ -1,0 +1,14 @@
+game "Energy"
+world 3d [12, 12]
+var energy = 2
+var charged = false
+hud "Energy: {energy}"
+hud "Charged: {charged}"
+on press KeyE
+  set energy = min(5, energy + 2)
+on press KeyQ
+  set energy = max(0, energy - 1)
+on press Enter
+  when energy == 5
+  set charged = true
+  win
