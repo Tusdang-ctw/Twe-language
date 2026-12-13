@@ -1,0 +1,20 @@
+game "Barrier"
+world 3d [20, 14]
+var reached = false
+actor hero
+  at: [-5, 0]
+  move: "player"
+  speed: 5
+  color: "#56c8f2"
+actor wall
+  at: [0, 0]
+  size: [1, 2, 6]
+  solid: true
+  color: "#888899"
+actor exit
+  at: [5, 0]
+  color: "#36cf75"
+hud "Reached: {reached}"
+on touch hero exit
+  set reached = true
+  win

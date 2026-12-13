@@ -1,0 +1,7 @@
+import {Game} from '../runtime/engine.mjs';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url)),py=process.env.TWE_PYTHON||'python';
+const get=f=>JSON.parse(execFileSync(py,[root+'twe.py','ir',root+'examples/'+f+'.twn'],{encoding:'utf8'}));
+for(const [name,key] of [['coin_maze','score'],['crystal_garden','crystals']]){const ir=get(name),g=new Game(ir);for(let i=0;i<300;i++)g.step(['KeyD']);assert.equal(g.status,'win');assert.equal(g.state[key],5);const h=new Game(ir);for(let i=0;i<300;i++)h.step(['KeyD']);assert.deepEqual(g.snapshot(),h.snapshot());console.log('PASS',name,'movement, touch, collection, win, replay');g.reset();assert.equal(g.state[key],0);for(let i=0;i<3000;i++)g.step([]);assert.equal(g.status,'lose');console.log('PASS',name,'reset, timer, loss')}
+const g=new Game(get('dodge'));for(let i=0;i<300;i++)g.step(['KeyS']);assert.equal(g.state.elapsed,5);assert.ok(g.entities.some(e=>e.k==='hazard'&&e.x===8&&e.z===6));console.log('PASS timed spawn');
+const ir=get('coin_maze'),w=new Game(ir);for(let i=0;i<96;i++)w.step(['KeyD']);for(let i=0;i<60;i++)w.step(['KeyW']);assert.ok(w.player.z>=-1.2);console.log('PASS solid wall collision');
+const s=new Game(get('stress'));assert.equal(s.entities.length,10800);const a=performance.now();for(let i=0;i<1000;i++)s.step([]);console.log('PASS static world',s.entities.length,'actors, 1000 ticks',(performance.now()-a).toFixed(2),'ms (headless, no rendering)');

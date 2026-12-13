@@ -1,0 +1,15 @@
+game "Launch"
+world 3d [14, 10]
+var rounds = 0
+var ready = false
+hud "Rounds: {rounds}"
+hud "Ready: {ready}"
+on start
+  set rounds = 1
+  set ready = true
+on every 1
+  when ready
+  set rounds = rounds + 1
+on tick
+  when rounds >= 4
+  win

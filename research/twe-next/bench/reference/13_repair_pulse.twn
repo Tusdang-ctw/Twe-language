@@ -1,0 +1,9 @@
+game "Pulse"
+world 2d [12, 10]
+var hits = 0
+hud "Hits: {hits}"
+on press KeyF
+  set hits = hits + 1
+on tick
+  when hits >= 2
+  win

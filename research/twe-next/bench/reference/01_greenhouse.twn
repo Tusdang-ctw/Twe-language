@@ -1,0 +1,27 @@
+game "Greenhouse"
+world 2d [20, 14]
+var score = 0
+var remaining = 20
+actor hero
+  at: [-8, 0]
+  move: "player"
+  speed: 5
+  color: "#56c8f2"
+actor gem
+  at: [-4, 0]
+  shape: "ball"
+  color: "#ffcf55"
+  grid: [4, 1, 2]
+hud "Score: {score}"
+hud "Remaining: {remaining}"
+on touch hero gem
+  set score = score + 1
+  remove other
+on tick
+  when score == 4
+  win
+on every 1
+  set remaining = remaining - 1
+on tick
+  when remaining <= 0
+  lose

@@ -1,0 +1,30 @@
+game "Dodge"
+world 2d [20, 16]
+var lives = 3
+var elapsed = 0
+actor hero
+  at: [0, 0]
+  move: "player"
+  speed: 6
+  color: "#62d6ff"
+actor hazard
+  at: [-8, -6]
+  move: "chase"
+  speed: 2
+  color: "#f1757c"
+  grid: [3, 1, 5]
+hud "Lives {lives}"
+hud "Seconds {elapsed}/15"
+on every 1
+  set elapsed = elapsed + 1
+on touch hero hazard
+  set lives = lives - 1
+  remove other
+on every 5
+  spawn hazard at [8, 6]
+on tick
+  when lives <= 0
+  lose
+on tick
+  when elapsed >= 15
+  win

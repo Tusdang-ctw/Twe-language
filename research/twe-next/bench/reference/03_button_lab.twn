@@ -1,0 +1,9 @@
+game "Button Lab"
+world 2d [12, 10]
+var presses = 0
+hud "Presses: {presses}"
+on press Space
+  set presses = presses + 1
+on tick
+  when presses == 3
+  win

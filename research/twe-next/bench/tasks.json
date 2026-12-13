@@ -1,0 +1,2408 @@
+[
+  {
+    "id": "01_greenhouse",
+    "kind": "generation",
+    "mode": "2d",
+    "prompt": "Create a 2d Greenhouse game in world [20, 14]. Actor hero starts at [-8,0], uses player movement at speed 5. Place 4 ball-shaped gem pickups starting at [-4,0], spaced 2 units along positive x (actor name gem), no obstacles. score starts 0; remaining starts 20 seconds. Show both on HUD. Each pickup adds 1 and disappears. Win only when all are collected; lose when the countdown reaches zero. Use these exact actor and variable names.",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "2d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          20,
+          14
+        ]
+      },
+      {
+        "path": "ir.actors.hero.move",
+        "op": "eq",
+        "value": "player"
+      },
+      {
+        "path": "ir.actors.hero.speed",
+        "op": "eq",
+        "value": 5
+      },
+      {
+        "path": "ir.actors.gem.shape",
+        "op": "eq",
+        "value": "ball"
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{score}"
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{remaining}"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "initial and partial pickup",
+        "steps": [
+          {
+            "ticks": 0,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.score",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "state.remaining",
+                "op": "eq",
+                "value": 20
+              },
+              {
+                "path": "counts.gem",
+                "op": "eq",
+                "value": 4
+              },
+              {
+                "path": "player.x",
+                "op": "near",
+                "value": -8
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 42,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "state.score",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "counts.gem",
+                "op": "eq",
+                "value": 3
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "collect all",
+        "steps": [
+          {
+            "ticks": 240,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "state.score",
+                "op": "eq",
+                "value": 4
+              },
+              {
+                "path": "counts.gem",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "idle countdown",
+        "steps": [
+          {
+            "ticks": 60,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.remaining",
+                "op": "eq",
+                "value": 19
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 1080,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.remaining",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 60,
+            "keys": [],
+            "checks": [
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "lose"
+              },
+              {
+                "path": "state.remaining",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "02_museum",
+    "kind": "generation",
+    "mode": "3d",
+    "prompt": "Create a 3d Museum game in world [24, 16]. Actor hero starts at [-9,0], uses player movement at speed 5. Place 3 ball-shaped gem pickups starting at [-5,0], spaced 3 units along positive x (actor name gem), no obstacles. score starts 0; remaining starts 25 seconds. Show both on HUD. Each pickup adds 1 and disappears. Win only when all are collected; lose when the countdown reaches zero. Use these exact actor and variable names.",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "3d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          24,
+          16
+        ]
+      },
+      {
+        "path": "ir.actors.hero.move",
+        "op": "eq",
+        "value": "player"
+      },
+      {
+        "path": "ir.actors.hero.speed",
+        "op": "eq",
+        "value": 5
+      },
+      {
+        "path": "ir.actors.gem.shape",
+        "op": "eq",
+        "value": "ball"
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{score}"
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{remaining}"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "initial and partial pickup",
+        "steps": [
+          {
+            "ticks": 0,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.score",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "state.remaining",
+                "op": "eq",
+                "value": 25
+              },
+              {
+                "path": "counts.gem",
+                "op": "eq",
+                "value": 3
+              },
+              {
+                "path": "player.x",
+                "op": "near",
+                "value": -9
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 42,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "state.score",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "counts.gem",
+                "op": "eq",
+                "value": 2
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "collect all",
+        "steps": [
+          {
+            "ticks": 240,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "state.score",
+                "op": "eq",
+                "value": 3
+              },
+              {
+                "path": "counts.gem",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "idle countdown",
+        "steps": [
+          {
+            "ticks": 60,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.remaining",
+                "op": "eq",
+                "value": 24
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 1380,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.remaining",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 60,
+            "keys": [],
+            "checks": [
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "lose"
+              },
+              {
+                "path": "state.remaining",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "03_button_lab",
+    "kind": "generation",
+    "mode": "2d",
+    "prompt": "Make a 2D button challenge, world [12,10], no actors required. Numeric presses starts 0, shown on HUD. Each new Space press adds exactly one; holding must not repeat. Other keys do nothing. Win on third separate press only.",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "2d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          12,
+          10
+        ]
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{presses}"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "held key",
+        "steps": [
+          {
+            "ticks": 60,
+            "keys": [
+              "Space"
+            ],
+            "checks": [
+              {
+                "path": "state.presses",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 60,
+            "keys": [
+              "Space"
+            ],
+            "checks": [
+              {
+                "path": "state.presses",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "three presses",
+        "steps": [
+          {
+            "ticks": 1,
+            "keys": [
+              "Space"
+            ],
+            "checks": [
+              {
+                "path": "state.presses",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "Space"
+            ],
+            "checks": [
+              {
+                "path": "state.presses",
+                "op": "eq",
+                "value": 2
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "Space"
+            ],
+            "checks": [
+              {
+                "path": "state.presses",
+                "op": "eq",
+                "value": 3
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "wrong input",
+        "steps": [
+          {
+            "ticks": 180,
+            "keys": [
+              "Enter",
+              "KeyE",
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "state.presses",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "04_barrier",
+    "kind": "generation",
+    "mode": "3d",
+    "prompt": "Create a 3D barrier puzzle, world [20,14]. hero at [-5,0], player movement speed 5, default size. A solid wall named wall at [0,0], size [1,2,6]. A non-solid exit at [5,0], default size. Boolean reached starts false, shown on HUD. Touching exit sets reached true and wins. The wall must stop direct crossing, but the player can walk around it.",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "3d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          20,
+          14
+        ]
+      },
+      {
+        "path": "ir.actors.wall.solid",
+        "op": "eq",
+        "value": true
+      },
+      {
+        "path": "ir.actors.wall.size",
+        "op": "eq",
+        "value": [
+          1,
+          2,
+          6
+        ]
+      },
+      {
+        "path": "ir.actors.hero.speed",
+        "op": "eq",
+        "value": 5
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{reached}"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "direct blocked",
+        "steps": [
+          {
+            "ticks": 180,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "player.x",
+                "op": "lte",
+                "value": -0.99
+              },
+              {
+                "path": "player.z",
+                "op": "near",
+                "value": 0
+              },
+              {
+                "path": "state.reached",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "walk around",
+        "steps": [
+          {
+            "ticks": 54,
+            "keys": [
+              "KeyW"
+            ],
+            "checks": [
+              {
+                "path": "player.z",
+                "op": "near",
+                "value": -4.5
+              }
+            ]
+          },
+          {
+            "ticks": 120,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "player.x",
+                "op": "near",
+                "value": 5
+              }
+            ]
+          },
+          {
+            "ticks": 54,
+            "keys": [
+              "KeyS"
+            ],
+            "checks": [
+              {
+                "path": "state.reached",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "idle",
+        "steps": [
+          {
+            "ticks": 300,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.reached",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "05_timed_garden",
+    "kind": "generation",
+    "mode": "3d",
+    "prompt": "Make a 3D timed garden world [16,12]. hero begins [-5,0], movement speed 5. Actor seed is a spawn-only ball type, no initial instances. Spawn exactly one seed at [0,0] every 2 seconds, starting at t=2. Touch collects and removes it, increments score (initially 0, HUD). Win at score 3, no time limit.",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "3d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          16,
+          12
+        ]
+      },
+      {
+        "path": "ir.actors.seed.grid",
+        "op": "eq",
+        "value": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "path": "ir.actors.seed.shape",
+        "op": "eq",
+        "value": "ball"
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{score}"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "spawn boundaries",
+        "steps": [
+          {
+            "ticks": 119,
+            "keys": [],
+            "checks": [
+              {
+                "path": "counts.seed",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "state.score",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": [
+              {
+                "path": "counts.seed",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "ticks": 120,
+            "keys": [],
+            "checks": [
+              {
+                "path": "counts.seed",
+                "op": "eq",
+                "value": 2
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "stack collection",
+        "steps": [
+          {
+            "ticks": 360,
+            "keys": [],
+            "checks": [
+              {
+                "path": "counts.seed",
+                "op": "eq",
+                "value": 3
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 60,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "counts.seed",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "state.score",
+                "op": "eq",
+                "value": 3
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "early pickup",
+        "steps": [
+          {
+            "ticks": 60,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "player.x",
+                "op": "near",
+                "value": 0
+              },
+              {
+                "path": "state.score",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "ticks": 60,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.score",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "counts.seed",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "06_escape",
+    "kind": "generation",
+    "mode": "2d",
+    "prompt": "Create a 2D survival game, world [30,20]. hero starts [0,0], player speed 6. Three hazard chasers with speed 2, at [-3,0], [0,0], [3,0], default size, named hazard (one grid). lives starts 3, show HUD. Each contact removes that hazard and deducts one life. Lose at 0 lives; otherwise win after 10 seconds. Prioritize loss if both occur.",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "2d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          30,
+          20
+        ]
+      },
+      {
+        "path": "ir.actors.hazard.move",
+        "op": "eq",
+        "value": "chase"
+      },
+      {
+        "path": "ir.actors.hazard.speed",
+        "op": "eq",
+        "value": 2
+      },
+      {
+        "path": "ir.actors.hero.speed",
+        "op": "eq",
+        "value": 6
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{lives}"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "contact loss",
+        "steps": [
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.lives",
+                "op": "eq",
+                "value": 2
+              },
+              {
+                "path": "counts.hazard",
+                "op": "eq",
+                "value": 2
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 180,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.lives",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "counts.hazard",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "lose"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "flee then survive",
+        "steps": [
+          {
+            "ticks": 1,
+            "keys": [
+              "KeyS"
+            ],
+            "checks": [
+              {
+                "path": "state.lives",
+                "op": "eq",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "ticks": 85,
+            "keys": [
+              "KeyS"
+            ],
+            "checks": [
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              },
+              {
+                "path": "state.lives",
+                "op": "eq",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "ticks": 180,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 180,
+            "keys": [
+              "KeyW"
+            ],
+            "checks": [
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 154,
+            "keys": [
+              "KeyA"
+            ],
+            "checks": [
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              },
+              {
+                "path": "state.lives",
+                "op": "gte",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "removed hazard not repeated",
+        "steps": [
+          {
+            "ticks": 30,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.lives",
+                "op": "eq",
+                "value": 2
+              },
+              {
+                "path": "counts.hazard",
+                "op": "eq",
+                "value": 2
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "07_key_door",
+    "kind": "generation",
+    "mode": "3d",
+    "prompt": "Build a 3D key-and-door game world [20,12]. hero starts [0,0], player speed 5. key at [-4,0], door at [4,0], default sizes. Boolean has_key and opened start false and appear on HUD. Touching key removes it and sets has_key true. Touching door without key does nothing; with key sets opened true and wins. Use exact names.",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "3d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          20,
+          12
+        ]
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{has_key}"
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{opened}"
+      },
+      {
+        "path": "ir.actors.hero.speed",
+        "op": "eq",
+        "value": 5
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "locked door",
+        "steps": [
+          {
+            "ticks": 48,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "state.opened",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "state.has_key",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "key then door",
+        "steps": [
+          {
+            "ticks": 48,
+            "keys": [
+              "KeyA"
+            ],
+            "checks": [
+              {
+                "path": "state.has_key",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "path": "counts.key",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 96,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "state.opened",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "wrong order then recover",
+        "steps": [
+          {
+            "ticks": 48,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 96,
+            "keys": [
+              "KeyA"
+            ],
+            "checks": [
+              {
+                "path": "state.has_key",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 96,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "08_switchboard",
+    "kind": "generation",
+    "mode": "2d",
+    "prompt": "Create a 2D switchboard game, [10,10]. enabled is boolean false; points is numeric 0. Show both on HUD. Each separate E press toggles enabled. A separate Space press adds 2 points only if enabled. Win at 6 points. No automatic scoring.",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "2d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          10,
+          10
+        ]
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{enabled}"
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{points}"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "disabled input",
+        "steps": [
+          {
+            "ticks": 60,
+            "keys": [
+              "Space"
+            ],
+            "checks": [
+              {
+                "path": "state.points",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "state.enabled",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "toggle and hold",
+        "steps": [
+          {
+            "ticks": 60,
+            "keys": [
+              "KeyE"
+            ],
+            "checks": [
+              {
+                "path": "state.enabled",
+                "op": "eq",
+                "value": true
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": []
+          },
+          {
+            "ticks": 60,
+            "keys": [
+              "Space"
+            ],
+            "checks": [
+              {
+                "path": "state.points",
+                "op": "eq",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "KeyE"
+            ],
+            "checks": [
+              {
+                "path": "state.enabled",
+                "op": "eq",
+                "value": false
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "Space"
+            ],
+            "checks": [
+              {
+                "path": "state.points",
+                "op": "eq",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "success",
+        "steps": [
+          {
+            "ticks": 1,
+            "keys": [
+              "KeyE"
+            ],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "Space"
+            ],
+            "checks": [
+              {
+                "path": "state.points",
+                "op": "eq",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "Space"
+            ],
+            "checks": [
+              {
+                "path": "state.points",
+                "op": "eq",
+                "value": 4
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "Space"
+            ],
+            "checks": [
+              {
+                "path": "state.points",
+                "op": "eq",
+                "value": 6
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "09_checkpoint",
+    "kind": "generation",
+    "mode": "2d",
+    "prompt": "Make a 2D checkpoint game [16,12]. hero starts [-4,0], player speed 5. A non-solid pad at [0,0], size [2,1,2]. visits starts 0 and is shown on HUD. Add exactly one visit per entry into pad, not while staying there; pad never disappears. Win after 3 separate entries.",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "2d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          16,
+          12
+        ]
+      },
+      {
+        "path": "ir.actors.pad.size",
+        "op": "eq",
+        "value": [
+          2,
+          1,
+          2
+        ]
+      },
+      {
+        "path": "ir.actors.pad.solid",
+        "op": "eq",
+        "value": false
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{visits}"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "stay on pad",
+        "steps": [
+          {
+            "ticks": 48,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "state.visits",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "counts.pad",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "ticks": 180,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.visits",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "reenter",
+        "steps": [
+          {
+            "ticks": 48,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "state.visits",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "ticks": 36,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "player.x",
+                "op": "near",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "ticks": 36,
+            "keys": [
+              "KeyA"
+            ],
+            "checks": [
+              {
+                "path": "state.visits",
+                "op": "eq",
+                "value": 2
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 36,
+            "keys": [
+              "KeyA"
+            ],
+            "checks": []
+          },
+          {
+            "ticks": 36,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "state.visits",
+                "op": "eq",
+                "value": 3
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              },
+              {
+                "path": "counts.pad",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "never enter",
+        "steps": [
+          {
+            "ticks": 120,
+            "keys": [
+              "KeyA"
+            ],
+            "checks": [
+              {
+                "path": "state.visits",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "10_energy",
+    "kind": "generation",
+    "mode": "3d",
+    "prompt": "Create a 3D energy console game [12,12]. energy starts 2, charged false, both on HUD. Separate E press adds 2 capped at 5; separate Q press subtracts 1 floored at 0. Enter only when energy equals 5 sets charged true and wins. No other win condition. No actors needed.",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "3d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          12,
+          12
+        ]
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{energy}"
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{charged}"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "cap",
+        "steps": [
+          {
+            "ticks": 1,
+            "keys": [
+              "KeyE"
+            ],
+            "checks": [
+              {
+                "path": "state.energy",
+                "op": "eq",
+                "value": 4
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "KeyE"
+            ],
+            "checks": [
+              {
+                "path": "state.energy",
+                "op": "eq",
+                "value": 5
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "KeyE"
+            ],
+            "checks": [
+              {
+                "path": "state.energy",
+                "op": "eq",
+                "value": 5
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "Enter"
+            ],
+            "checks": [
+              {
+                "path": "state.charged",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "floor",
+        "steps": [
+          {
+            "ticks": 1,
+            "keys": [
+              "KeyQ"
+            ],
+            "checks": [
+              {
+                "path": "state.energy",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "KeyQ"
+            ],
+            "checks": [
+              {
+                "path": "state.energy",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "KeyQ"
+            ],
+            "checks": [
+              {
+                "path": "state.energy",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "early enter",
+        "steps": [
+          {
+            "ticks": 1,
+            "keys": [
+              "Enter"
+            ],
+            "checks": [
+              {
+                "path": "state.charged",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "KeyE"
+            ],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "Enter"
+            ],
+            "checks": [
+              {
+                "path": "state.charged",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "11_launch",
+    "kind": "generation",
+    "mode": "3d",
+    "prompt": "Make a 3D timed launch console [14,10]. Declare rounds initially 0 and ready initially false. On start set rounds to 1 and ready true. Once per full second while ready, add 1 to rounds. Win when rounds reaches 4 (3 seconds after start). Show both variables in HUD. No input necessary.",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "3d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          14,
+          10
+        ]
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{rounds}"
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{ready}"
+      },
+      {
+        "path": "ir.state.rounds",
+        "op": "eq",
+        "value": 0
+      },
+      {
+        "path": "ir.state.ready",
+        "op": "eq",
+        "value": false
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "start and timer",
+        "steps": [
+          {
+            "ticks": 0,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.rounds",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "state.ready",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 59,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.rounds",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.rounds",
+                "op": "eq",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "ticks": 119,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.rounds",
+                "op": "eq",
+                "value": 3
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.rounds",
+                "op": "eq",
+                "value": 4
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "terminal freezes",
+        "steps": [
+          {
+            "ticks": 180,
+            "keys": [],
+            "checks": [
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          },
+          {
+            "ticks": 180,
+            "keys": [
+              "KeyE"
+            ],
+            "checks": [
+              {
+                "path": "state.rounds",
+                "op": "eq",
+                "value": 4
+              },
+              {
+                "path": "tick",
+                "op": "eq",
+                "value": 180
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "reset after win",
+        "steps": [
+          {
+            "ticks": 180,
+            "keys": [],
+            "checks": [
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          },
+          {
+            "reset": true,
+            "ticks": 0,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.rounds",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "state.ready",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              },
+              {
+                "path": "tick",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "12_movement",
+    "kind": "generation",
+    "mode": "2d",
+    "prompt": "Make a 2D movement sandbox world [10,8]. hero at [0,0], player speed 4, size [1,1,1]. A stationary non-solid marker at [3,2]. No win/lose or timers. WASD and arrow keys move hero; world boundaries stop hero. Use exact names.",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "2d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          10,
+          8
+        ]
+      },
+      {
+        "path": "ir.actors.hero.move",
+        "op": "eq",
+        "value": "player"
+      },
+      {
+        "path": "ir.actors.hero.speed",
+        "op": "eq",
+        "value": 4
+      },
+      {
+        "path": "ir.actors.marker.at",
+        "op": "eq",
+        "value": [
+          3,
+          2
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "keyboard aliases",
+        "steps": [
+          {
+            "ticks": 30,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "player.x",
+                "op": "near",
+                "value": 2
+              },
+              {
+                "path": "player.z",
+                "op": "near",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "ticks": 30,
+            "keys": [
+              "ArrowLeft"
+            ],
+            "checks": [
+              {
+                "path": "player.x",
+                "op": "near",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "ticks": 30,
+            "keys": [
+              "ArrowDown"
+            ],
+            "checks": [
+              {
+                "path": "player.z",
+                "op": "near",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "ticks": 30,
+            "keys": [
+              "KeyW"
+            ],
+            "checks": [
+              {
+                "path": "player.z",
+                "op": "near",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "normalized diagonal",
+        "steps": [
+          {
+            "ticks": 30,
+            "keys": [
+              "KeyD",
+              "KeyS"
+            ],
+            "checks": [
+              {
+                "path": "player.x",
+                "op": "near",
+                "value": 1.4142135623730951
+              },
+              {
+                "path": "player.z",
+                "op": "near",
+                "value": 1.4142135623730951
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "world bounds",
+        "steps": [
+          {
+            "ticks": 300,
+            "keys": [
+              "KeyD",
+              "KeyS"
+            ],
+            "checks": [
+              {
+                "path": "player.x",
+                "op": "near",
+                "value": 4.5
+              },
+              {
+                "path": "player.z",
+                "op": "near",
+                "value": 3.5
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "13_repair_pulse",
+    "kind": "repair",
+    "mode": "2d",
+    "prompt": "Repair the broken Twe Next program below. Preserve a [12,10] 2D world, hits initially 0, HUD, each separate F press adds 1, win at 2. Return full corrected source.\n\ngame \"Pulse\"\nworld 2d [12, 10]\nvar hits = 0\nhud \"Hits: {hits}\"\non key F\n  hits += 1\non tick\n  when hits >= 2\n  win\n",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "2d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          12,
+          10
+        ]
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{hits}"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "hold",
+        "steps": [
+          {
+            "ticks": 60,
+            "keys": [
+              "KeyF"
+            ],
+            "checks": [
+              {
+                "path": "state.hits",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "success",
+        "steps": [
+          {
+            "ticks": 1,
+            "keys": [
+              "KeyF"
+            ],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [],
+            "checks": []
+          },
+          {
+            "ticks": 1,
+            "keys": [
+              "KeyF"
+            ],
+            "checks": [
+              {
+                "path": "state.hits",
+                "op": "eq",
+                "value": 2
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "wrong key",
+        "steps": [
+          {
+            "ticks": 60,
+            "keys": [
+              "Space"
+            ],
+            "checks": [
+              {
+                "path": "state.hits",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "14_repair_rescue",
+    "kind": "repair",
+    "mode": "3d",
+    "prompt": "Repair this broken 3D game. Keep world [18,10], hero at [-6,0] with player speed 5, ball friend at [0,0], saved starts 0 and HUD. Touch friend increments saved, removes friend, and wins. Return complete corrected code.\n\ngame \"Rescue\"\nworld 3d [18, 10]\nvar saved = 0\nactor hero\n  at: [-6, 0]\n  controller: \"player\"\n  speed: 5\n  color: \"#56c8f2\"\nactor friend\n  at: [0, 0]\n  shape: \"ball\"\n  color: \"#66ee99\"\nhud \"Saved: {saved}\"\non touch hero friend\n  set saved = saved + 1\n  destroy friend\n  win\n",
+    "contract": [
+      {
+        "path": "ir.mode",
+        "op": "eq",
+        "value": "3d"
+      },
+      {
+        "path": "ir.area",
+        "op": "eq",
+        "value": [
+          18,
+          10
+        ]
+      },
+      {
+        "path": "ir.actors.hero.move",
+        "op": "eq",
+        "value": "player"
+      },
+      {
+        "path": "ir.actors.friend.shape",
+        "op": "eq",
+        "value": "ball"
+      },
+      {
+        "path": "ir.hud",
+        "op": "contains",
+        "value": "{saved}"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "initial",
+        "steps": [
+          {
+            "ticks": 0,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.saved",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "counts.friend",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "player.x",
+                "op": "near",
+                "value": -6
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "reach friend",
+        "steps": [
+          {
+            "ticks": 90,
+            "keys": [
+              "KeyD"
+            ],
+            "checks": [
+              {
+                "path": "state.saved",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "path": "counts.friend",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "win"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "idle",
+        "steps": [
+          {
+            "ticks": 180,
+            "keys": [],
+            "checks": [
+              {
+                "path": "state.saved",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "path": "status",
+                "op": "eq",
+                "value": "playing"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,27 @@
+game "Museum"
+world 3d [24, 16]
+var score = 0
+var remaining = 25
+actor hero
+  at: [-9, 0]
+  move: "player"
+  speed: 5
+  color: "#56c8f2"
+actor gem
+  at: [-5, 0]
+  shape: "ball"
+  color: "#ffcf55"
+  grid: [3, 1, 3]
+hud "Score: {score}"
+hud "Remaining: {remaining}"
+on touch hero gem
+  set score = score + 1
+  remove other
+on tick
+  when score == 3
+  win
+on every 1
+  set remaining = remaining - 1
+on tick
+  when remaining <= 0
+  lose
